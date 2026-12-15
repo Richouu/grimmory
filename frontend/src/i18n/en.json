@@ -263,6 +263,7 @@
       "darkMode": "Dark Mode",
       "light": "Light",
       "dark": "Dark",
+      "system": "System",
       "darkModeDesc": "Switch between light and dark backgrounds for day or night reading.",
       "typography": "Typography",
       "fontFamily": "Font Family",
@@ -3700,6 +3701,9 @@
       "typographyTab": "Typography",
       "layoutTab": "Layout",
       "darkMode": "Dark Mode",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
       "themeColors": "Theme Colors",
       "annotationHighlighter": "Annotation Highlighter",
       "fontSettings": "Font Settings",
@@ -3750,6 +3754,7 @@
     },
     "quickSettings": {
       "darkMode": "Dark Mode",
+      "system": "System",
       "fontSize": "Font Size",
       "lineSpacing": "Line Spacing",
       "moreSettings": "More Settings"

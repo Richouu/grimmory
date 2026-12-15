@@ -28,6 +28,10 @@ export class ReaderQuickSettingsComponent {
     return this.state.isDark;
   }
 
+  get isSystemAppearance(): boolean {
+    return this.state.appearance === 'system';
+  }
+
   private syncSettingsToBackend(): void {
     const setting: EbookViewerSetting = {
       lineHeight: this.state.lineHeight,
@@ -41,6 +45,7 @@ export class ReaderQuickSettingsComponent {
       maxBlockSize: this.state.maxBlockSize,
       fontFamily: this.state.fontFamily,
       isDark: this.state.isDark,
+      appearance: this.state.appearance,
       flow: this.state.flow,
     };
     this.bookService.updateViewerSetting({ebookSettings: setting}, this.bookId).subscribe();
@@ -48,6 +53,11 @@ export class ReaderQuickSettingsComponent {
 
   toggleDarkMode(): void {
     this.stateService.toggleDarkMode();
+    this.syncSettingsToBackend();
+  }
+
+  toggleSystemAppearance(): void {
+    this.stateService.toggleSystemAppearance();
     this.syncSettingsToBackend();
   }
 

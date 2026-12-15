@@ -180,6 +180,7 @@ public class BookLoreUser {
             private Float gap;
             private Boolean hyphenate;
             private Boolean isDark;
+            private String appearance;
             private Boolean justify;
             private Float lineHeight;
             private Integer maxBlockSize;

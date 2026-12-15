@@ -6,6 +6,7 @@ import {ReaderViewManagerService} from '../core/view-manager.service';
 import {BookService} from '../../../book/service/book.service';
 import {EbookViewerSetting} from '../../../book/model/book.model';
 import {EpubCustomFontService} from '../features/fonts/custom-font.service';
+import {AppearancePreference} from '../../../../shared/model/app-state.model';
 
 interface AnnotationColor {
   name: string;
@@ -77,6 +78,7 @@ export class ReaderSettingsDialogComponent implements OnInit {
       maxBlockSize: this.state.maxBlockSize,
       fontFamily: this.state.fontFamily,
       isDark: this.state.isDark,
+      appearance: this.state.appearance,
       flow: this.state.flow,
     };
     this.bookService.updateViewerSetting({ebookSettings: setting}, this.bookId).subscribe();
@@ -153,8 +155,8 @@ export class ReaderSettingsDialogComponent implements OnInit {
     this.syncSettingsToBackend();
   }
 
-  toggleDarkMode() {
-    this.stateService.toggleDarkMode();
+  setAppearance(appearance: AppearancePreference) {
+    this.stateService.setAppearance(appearance);
     this.syncSettingsToBackend();
   }
 

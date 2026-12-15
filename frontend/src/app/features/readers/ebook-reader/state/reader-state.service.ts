@@ -1,10 +1,13 @@
-import {inject, Service, signal} from '@angular/core';
+import {effect, inject, Service, signal, untracked} from '@angular/core';
 import {forkJoin, Observable} from 'rxjs';
 import {map, tap} from 'rxjs/operators';
 import {Theme, themes} from './themes.constant';
 import {BookService} from '../../../book/service/book.service';
 import {UserService} from '../../../settings/user-management/user.service';
 import {EpubCustomFontService} from '../features/fonts/custom-font.service';
+import {AppThemeService} from '../../../../shared/service/app-theme.service';
+import {AppearancePreference} from '../../../../shared/model/app-state.model';
+import {resolveReaderAppearance} from './reader-appearance';
 
 export interface ReaderState {
   lineHeight: number;
@@ -18,6 +21,7 @@ export interface ReaderState {
   maxBlockSize: number;
   fontFamily: string | null;
   isDark: boolean;
+  appearance: AppearancePreference;
   flow: 'paginated' | 'scrolled';
   tapToTurnPage: boolean;
 }
@@ -31,6 +35,7 @@ export class ReaderStateService {
   private readonly bookService = inject(BookService);
   private readonly userService = inject(UserService);
   private readonly epubCustomFontService = inject(EpubCustomFontService);
+  private readonly appThemeService = inject(AppThemeService);
 
   private readonly BASE_FONTS = [
     {name: 'Publisher\'s', value: null},
@@ -57,6 +62,7 @@ export class ReaderStateService {
     maxBlockSize: 1440,
     fontFamily: null,
     isDark: true,
+    appearance: 'dark',
     flow: 'paginated',
     tapToTurnPage: true,
   };
@@ -70,6 +76,15 @@ export class ReaderStateService {
 
   constructor() {
     this.loadCustomFontsIntoList();
+
+    effect(() => {
+      this.appThemeService.systemAppearance();
+      untracked(() => {
+        if (this._state().appearance === 'system') {
+          this.setAppearance('system');
+        }
+      });
+    });
   }
 
   private loadCustomFontsIntoList(): void {
@@ -130,23 +145,14 @@ export class ReaderStateService {
         if (settings.maxColumnCount != null) newState.maxColumnCount = settings.maxColumnCount;
         if (settings.maxInlineSize != null) newState.maxInlineSize = settings.maxInlineSize;
         if (settings.maxBlockSize != null) newState.maxBlockSize = settings.maxBlockSize;
-        if (settings.isDark != null) newState.isDark = settings.isDark;
+        const appearance = resolveReaderAppearance(settings) ?? this._state().appearance;
+        newState.appearance = appearance;
+        newState.isDark = this.resolveIsDark(appearance);
        newState.tapToTurnPage = globalSettings.tapToTurnPage ?? true;
         if (settings.flow) newState.flow = settings.flow;
-        if (settings.theme) {
-          const theme = this.themes.find(t => t.name === settings.theme);
-          if (theme) {
-            newState.theme = {
-              ...theme,
-              fg: settings.isDark ? theme.dark.fg : theme.light.fg,
-              bg: settings.isDark ? theme.dark.bg : theme.light.bg,
-              link: settings.isDark ? theme.dark.link : theme.light.link,
-            };
-          }
-        }
-        if (Object.keys(newState).length > 0) {
-          this.updateState(newState);
-        }
+        const theme = this.themes.find(t => t.name === settings.theme) ?? this.themes[0];
+        newState.theme = this.resolveTheme(theme, newState.isDark);
+        this.updateState(newState);
       }),
       map(() => void 0)
     );
@@ -207,30 +213,40 @@ export class ReaderStateService {
     this.updateState({maxBlockSize: newValue});
   }
 
+  setAppearance(appearance: AppearancePreference): void {
+    const isDark = this.resolveIsDark(appearance);
+    this.updateState({theme: this.resolveTheme(this._state().theme, isDark), isDark, appearance});
+  }
+
   toggleDarkMode() {
-    const currentState = this._state();
-    const currentTheme = currentState.theme;
-    const newIsDark = !currentState.isDark;
-    const newTheme = {
-      ...currentTheme,
-      fg: newIsDark ? currentTheme.dark.fg : currentTheme.light.fg,
-      bg: newIsDark ? currentTheme.dark.bg : currentTheme.light.bg,
-      link: newIsDark ? currentTheme.dark.link : currentTheme.light.link,
-    };
-    this.updateState({theme: newTheme, isDark: newIsDark});
+    this.setAppearance(this._state().isDark ? 'light' : 'dark');
+  }
+
+  toggleSystemAppearance(): void {
+    const {appearance, isDark} = this._state();
+    if (appearance === 'system') {
+      this.setAppearance(isDark ? 'dark' : 'light');
+    } else {
+      this.setAppearance('system');
+    }
+  }
+
+  private resolveTheme(theme: Theme, isDark: boolean): Theme {
+    const colors = isDark ? theme.dark : theme.light;
+    return {...theme, fg: colors.fg, bg: colors.bg, link: colors.link};
+  }
+
+  private resolveIsDark(appearance: AppearancePreference): boolean {
+    if (appearance === 'system') {
+      return this.appThemeService.systemAppearance() === 'dark';
+    }
+    return appearance === 'dark';
   }
 
   setThemeByName(themeName: string) {
     const theme = this.themes.find(t => t.name === themeName);
     if (theme) {
-      const currentState = this._state();
-      const newTheme = {
-        ...theme,
-        fg: currentState.isDark ? theme.dark.fg : theme.light.fg,
-        bg: currentState.isDark ? theme.dark.bg : theme.light.bg,
-        link: currentState.isDark ? theme.dark.link : theme.light.link,
-      };
-      this.setTheme(newTheme);
+      this.setTheme(this.resolveTheme(theme, this._state().isDark));
     }
   }
 

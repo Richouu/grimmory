@@ -10,6 +10,8 @@ import {CustomFontService} from '../../../../shared/service/custom-font.service'
 import {addCustomFontsToDropdown, FontPreferenceItem} from '../../../../shared/util/custom-font.util';
 import {Skeleton} from '@openng/optimus-ui/skeleton';
 import {themes} from '../../../readers/ebook-reader/state/themes.constant';
+import {AppearancePreference} from '../../../../shared/model/app-state.model';
+import {resolveReaderAppearance} from '../../../readers/ebook-reader/state/reader-appearance';
 
 @Component({
   selector: 'app-epub-reader-preferences-component',
@@ -172,13 +174,17 @@ export class EpubReaderPreferencesComponent {
     this.readerPreferencesService.updatePreference(['ebookReaderSetting', 'maxBlockSize'], value);
   }
 
-  get isDark(): boolean {
-    return this.userSettings().ebookReaderSetting.isDark;
+  get appearance(): AppearancePreference {
+    return resolveReaderAppearance(this.userSettings().ebookReaderSetting) ?? 'light';
   }
 
-  set isDark(value: boolean) {
-    this.userSettings().ebookReaderSetting.isDark = value;
-    this.readerPreferencesService.updatePreference(['ebookReaderSetting', 'isDark'], value);
+  set appearance(value: AppearancePreference) {
+    const setting = this.userSettings().ebookReaderSetting;
+    setting.appearance = value;
+    if (value !== 'system') {
+      setting.isDark = value === 'dark';
+    }
+    this.readerPreferencesService.updatePreference(['ebookReaderSetting', 'appearance'], value);
   }
 
   get flow(): 'paginated' | 'scrolled' {

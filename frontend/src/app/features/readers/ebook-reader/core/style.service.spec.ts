@@ -50,6 +50,7 @@ describe('ReaderStyleService', () => {
       maxBlockSize: 1440,
       fontFamily: 'custom:7',
       isDark: true,
+      appearance: 'dark',
       flow: 'paginated',
       tapToTurnPage: true,
     });
@@ -76,6 +77,7 @@ describe('ReaderStyleService', () => {
       maxBlockSize: 1440,
       fontFamily: 'serif',
       isDark: false,
+      appearance: 'light',
       flow: 'scrolled',
       tapToTurnPage: true,
     });
@@ -106,6 +108,7 @@ describe('ReaderStyleService', () => {
       maxBlockSize: 1500,
       fontFamily: null,
       isDark: true,
+      appearance: 'dark',
       flow: 'paginated',
       tapToTurnPage: true,
     });
@@ -129,6 +132,7 @@ describe('ReaderStyleService', () => {
       maxBlockSize: 1500,
       fontFamily: null,
       isDark: true,
+      appearance: 'dark',
       flow: 'scrolled',
       tapToTurnPage: true,
     });
@@ -146,6 +150,7 @@ describe('ReaderStyleService', () => {
       maxBlockSize: 1500,
       fontFamily: null,
       isDark: true,
+      appearance: 'dark',
       flow: 'scrolled',
       tapToTurnPage: true,
     })).not.toThrow();

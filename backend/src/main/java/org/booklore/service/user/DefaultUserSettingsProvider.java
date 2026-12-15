@@ -84,6 +84,7 @@ public class DefaultUserSettingsProvider {
                 .gap(0.05f)
                 .hyphenate(false)
                 .isDark(false)
+                .appearance("light")
                 .justify(false)
                 .lineHeight(1.5f)
                 .maxBlockSize(1440)

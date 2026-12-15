@@ -187,6 +187,7 @@ public class BookService {
                             .gap(epubPref.getGap())
                             .hyphenate(epubPref.getHyphenate())
                             .isDark(epubPref.getIsDark())
+                            .appearance(epubPref.getAppearance())
                             .justify(epubPref.getJustify())
                             .lineHeight(epubPref.getLineHeight())
                             .maxBlockSize(epubPref.getMaxBlockSize())

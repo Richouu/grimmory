@@ -38,6 +38,7 @@ export class AppThemeService {
   readonly themes = APP_THEME_OPTIONS;
   private readonly appStateSignal = signal<AppState>(this.withDefaults({}));
   private readonly effectiveAppearanceSignal = signal<'light' | 'dark'>('dark');
+  private readonly systemAppearanceSignal = signal<'light' | 'dark'>('dark');
   readonly appState = this.appStateSignal.asReadonly();
   readonly themePreference = computed(() => this.appStateSignal().themePreference ?? DEFAULT_APP_THEME);
   readonly appearancePreference = computed(() => this.appStateSignal().appearancePreference ?? DEFAULT_APPEARANCE_PREFERENCE);
@@ -45,8 +46,10 @@ export class AppThemeService {
   readonly themeSyncEnabled = computed(() => this.appStateSignal().themeSyncEnabled !== false);
   readonly oledDarkMode = computed(() => this.appStateSignal().oledDarkMode);
   readonly effectiveAppearance = this.effectiveAppearanceSignal.asReadonly();
+  readonly systemAppearance = this.systemAppearanceSignal.asReadonly();
 
   constructor() {
+    this.watchSystemScheme();
     const initialState = this.loadAppState();
     this.appStateSignal.set(initialState.state);
 
@@ -176,10 +179,7 @@ export class AppThemeService {
     if (appearancePreference !== 'system') {
       return appearancePreference;
     }
-    if (isPlatformBrowser(this.platformId) && globalThis.window?.matchMedia) {
-      return globalThis.window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    return 'dark';
+    return this.systemAppearanceSignal();
   }
 
   private saveAppState(state: AppState): void {
@@ -229,7 +229,6 @@ export class AppThemeService {
     }
     root.style.setProperty('color-scheme', effective);
     this.applyCustomPrimary(root, theme, this.resolveCustomPrimary(state.customPrimary));
-    this.syncSystemSchemeListener(appearancePreference);
   }
 
   private applyCustomPrimary(root: HTMLElement, theme: AppTheme, customPrimary: CustomPrimary): void {
@@ -242,24 +241,18 @@ export class AppThemeService {
     }
   }
 
-  private systemSchemeMedia: MediaQueryList | null = null;
-  private systemSchemeListener: ((event: MediaQueryListEvent) => void) | null = null;
-
-  private syncSystemSchemeListener(appearancePreference: AppearancePreference): void {
+  private watchSystemScheme(): void {
     if (!isPlatformBrowser(this.platformId) || !globalThis.window?.matchMedia) {
       return;
     }
-    if (appearancePreference === 'system') {
-      if (!this.systemSchemeMedia) {
-        this.systemSchemeMedia = globalThis.window.matchMedia('(prefers-color-scheme: dark)');
-        this.systemSchemeListener = () => this.applyCurrentTheme();
-        this.systemSchemeMedia.addEventListener('change', this.systemSchemeListener);
+    const media = globalThis.window.matchMedia('(prefers-color-scheme: dark)');
+    this.systemAppearanceSignal.set(media.matches ? 'dark' : 'light');
+    media.addEventListener('change', (event) => {
+      this.systemAppearanceSignal.set(event.matches ? 'dark' : 'light');
+      if (this.appearancePreference() === 'system') {
+        this.applyCurrentTheme();
       }
-    } else if (this.systemSchemeMedia && this.systemSchemeListener) {
-      this.systemSchemeMedia.removeEventListener('change', this.systemSchemeListener);
-      this.systemSchemeMedia = null;
-      this.systemSchemeListener = null;
-    }
+    });
   }
 
   private updateFavicon(): void {

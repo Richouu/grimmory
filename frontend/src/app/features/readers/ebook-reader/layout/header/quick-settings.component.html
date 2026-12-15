@@ -12,6 +12,7 @@
             <span class="slider"></span>
           </button>
           <span class="mode-icon moon" [class.active]="isDarkMode">&#127769;</span>
+          <button type="button" class="system-toggle" [class.active]="isSystemAppearance" [attr.aria-pressed]="isSystemAppearance" (click)="toggleSystemAppearance()">{{ t('system') }}</button>
         </div>
       </div>
 

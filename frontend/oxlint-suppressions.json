@@ -940,7 +940,7 @@
       "count": 1
     },
     "typescript/no-unnecessary-condition": {
-      "count": 11
+      "count": 10
     }
   },
   "src/app/features/readers/pdf-reader/pdf-reader.component.ts": {
@@ -1536,7 +1536,7 @@
       "count": 1
     },
     "typescript/no-unnecessary-condition": {
-      "count": 4
+      "count": 2
     }
   },
   "src/app/shared/service/audiobook-session.service.ts": {

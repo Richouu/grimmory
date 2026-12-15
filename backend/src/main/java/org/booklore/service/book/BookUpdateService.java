@@ -28,6 +28,8 @@ import java.util.stream.Collectors;
 @Service
 public class BookUpdateService {
 
+    private static final Set<String> EBOOK_APPEARANCES = Set.of("light", "dark", "system");
+
     private final BookRepository bookRepository;
     private final PdfViewerPreferencesRepository pdfViewerPreferencesRepository;
     private final CbxViewerPreferencesRepository cbxViewerPreferencesRepository;
@@ -149,6 +151,7 @@ public class BookUpdateService {
         prefs.setGap(epubSettings.getGap());
         prefs.setHyphenate(epubSettings.getHyphenate());
         prefs.setIsDark(epubSettings.getIsDark());
+        prefs.setAppearance(normalizeEbookAppearance(epubSettings.getAppearance()));
         prefs.setJustify(epubSettings.getJustify());
         prefs.setLineHeight(epubSettings.getLineHeight());
         prefs.setMaxBlockSize(epubSettings.getMaxBlockSize());
@@ -158,6 +161,10 @@ public class BookUpdateService {
         prefs.setFlow(epubSettings.getFlow());
 
         ebookViewerPreferenceRepository.save(prefs);
+    }
+
+    private String normalizeEbookAppearance(String appearance) {
+        return appearance != null && EBOOK_APPEARANCES.contains(appearance) ? appearance : null;
     }
 
     private void updateCbxViewerSettings(long bookId, Long userId, BookViewerSettings settings) {

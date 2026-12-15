@@ -39,22 +39,33 @@
         <div class="setting-info">
           <div class="setting-label-row">
             <span class="setting-label">{{ t('darkMode') }}</span>
-            <div class="button-group">
+            <div class="button-group" role="group" [attr.aria-label]="t('darkMode')">
               <button
                 type="button"
                 class="option-button"
-                [class.selected]="!isDark"
-                (click)="isDark = false">
+                [class.selected]="appearance === 'light'"
+                [attr.aria-pressed]="appearance === 'light'"
+                (click)="appearance = 'light'">
                 <i class="pi pi-sun"></i>
                 <span class="option-text">{{ t('light') }}</span>
               </button>
               <button
                 type="button"
                 class="option-button"
-                [class.selected]="isDark"
-                (click)="isDark = true">
+                [class.selected]="appearance === 'dark'"
+                [attr.aria-pressed]="appearance === 'dark'"
+                (click)="appearance = 'dark'">
                 <i class="pi pi-moon"></i>
                 <span class="option-text">{{ t('dark') }}</span>
+              </button>
+              <button
+                type="button"
+                class="option-button"
+                [class.selected]="appearance === 'system'"
+                [attr.aria-pressed]="appearance === 'system'"
+                (click)="appearance = 'system'">
+                <i class="pi pi-desktop"></i>
+                <span class="option-text">{{ t('system') }}</span>
               </button>
             </div>
           </div>

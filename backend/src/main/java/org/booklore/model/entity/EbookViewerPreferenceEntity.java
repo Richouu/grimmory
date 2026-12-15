@@ -39,6 +39,9 @@ public class EbookViewerPreferenceEntity {
     @Column(name = "is_dark", nullable = false)
     private Boolean isDark;
 
+    @Column(name = "appearance")
+    private String appearance;
+
     @Column(name = "justify", nullable = false)
     private Boolean justify;
 

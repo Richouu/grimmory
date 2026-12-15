@@ -24,6 +24,7 @@ describe('ReaderHeaderService', () => {
       maxBlockSize: 1440,
       fontFamily: null,
       isDark: true,
+      appearance: 'dark',
       flow: 'paginated',
     })),
     toggleDarkMode: vi.fn(),
@@ -148,6 +149,7 @@ describe('ReaderHeaderService', () => {
         maxBlockSize: 1440,
         fontFamily: null,
         isDark: true,
+        appearance: 'dark',
         flow: 'paginated',
       }
     }, 12);

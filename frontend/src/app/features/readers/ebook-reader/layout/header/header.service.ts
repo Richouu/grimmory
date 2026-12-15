@@ -110,6 +110,7 @@ export class ReaderHeaderService {
       maxBlockSize: state.maxBlockSize,
       fontFamily: state.fontFamily,
       isDark: state.isDark,
+      appearance: state.appearance,
       flow: state.flow,
     };
     this.bookService.updateViewerSetting({ebookSettings: setting}, this.bookId).subscribe();

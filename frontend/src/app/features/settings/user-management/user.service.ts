@@ -8,7 +8,7 @@ import { AuthService } from '../../../shared/service/auth.service';
 import { DashboardConfig } from '../../dashboard/models/dashboard-config.model';
 import { injectQuery, queryOptions, QueryClient } from '@tanstack/angular-query';
 import { CURRENT_USER_QUERY_KEY } from './user-query-keys';
-import { AppTheme, CustomPrimary } from '../../../shared/model/app-state.model';
+import { AppearancePreference, AppTheme, CustomPrimary } from '../../../shared/model/app-state.model';
 import {DEFAULT_UI_FONT, normalizeUiFont, type UiFontPreference} from '../../../shared/model/ui-font.model';
 import {type BookDetailLineSortKey} from '../../book/browse/book-browse-fields';
 
@@ -186,6 +186,7 @@ export interface EbookReaderSetting {
   maxBlockSize: number;
   fontFamily: string;
   isDark: boolean;
+  appearance?: AppearancePreference;
   flow: 'paginated' | 'scrolled';
   tapToTurnPage?: boolean;
 }

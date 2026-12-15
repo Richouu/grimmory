@@ -1,6 +1,7 @@
 import {Shelf} from './shelf.model';
 import {CbxBackgroundColor, CbxFitMode, CbxPageSpread, CbxPageSplitOption, CbxPageViewMode, CbxScrollMode, NewPdfReaderSetting} from '../../settings/user-management/user.service';
 import {BookReview} from '../components/book-reviews/book-review-service';
+import {AppearancePreference} from '../../../shared/model/app-state.model';
 
 export const BOOK_TYPES = ['PDF', 'EPUB', 'CBX', 'FB2', 'MOBI', 'AZW3', 'AUDIOBOOK'] as const;
 export type BookType = typeof BOOK_TYPES[number];
@@ -355,6 +356,7 @@ export interface EbookViewerSetting {
   maxBlockSize: number;
   fontFamily: string | null;
   isDark: boolean;
+  appearance?: AppearancePreference;
   flow: 'paginated' | 'scrolled';
   tapToTurnPage?: boolean;
 }

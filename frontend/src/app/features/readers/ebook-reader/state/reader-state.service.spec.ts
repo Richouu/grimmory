@@ -1,3 +1,4 @@
+import {signal} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 import {of, firstValueFrom} from 'rxjs';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
@@ -5,6 +6,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {BookService} from '../../../book/service/book.service';
 import {UserService} from '../../../settings/user-management/user.service';
 import {EpubCustomFontService} from '../features/fonts/custom-font.service';
+import {AppThemeService} from '../../../../shared/service/app-theme.service';
 import {ReaderStateService} from './reader-state.service';
 import {themes} from './themes.constant';
 
@@ -25,6 +27,11 @@ describe('ReaderStateService', () => {
     getMyself: vi.fn(),
   };
 
+  const systemAppearance = signal<'light' | 'dark'>('dark');
+  const appThemeService = {
+    systemAppearance: systemAppearance.asReadonly(),
+  };
+
   let service: ReaderStateService;
 
   beforeEach(() => {
@@ -32,6 +39,7 @@ describe('ReaderStateService', () => {
     userService.getMyself.mockReset();
     epubCustomFontService.getCustomFonts.mockReset();
     epubCustomFontService.getCustomFonts.mockReturnValue(customFonts);
+    systemAppearance.set('dark');
 
     TestBed.configureTestingModule({
       providers: [
@@ -39,6 +47,7 @@ describe('ReaderStateService', () => {
         {provide: BookService, useValue: bookService},
         {provide: UserService, useValue: userService},
         {provide: EpubCustomFontService, useValue: epubCustomFontService},
+        {provide: AppThemeService, useValue: appThemeService},
       ]
     });
 
@@ -101,6 +110,7 @@ describe('ReaderStateService', () => {
     expect(service.state().maxInlineSize).toBe(900);
     expect(service.state().maxBlockSize).toBe(1800);
     expect(service.state().isDark).toBe(false);
+    expect(service.state().appearance).toBe('light');
     expect(service.state().flow).toBe('scrolled');
     expect(service.state().theme.name).toBe('gray');
     expect(service.state().theme.fg).toBe(grayTheme?.light.fg);
@@ -152,6 +162,161 @@ describe('ReaderStateService', () => {
     expect(service.state().gap).toBe(0.3);
     expect(service.state().theme.name).toBe('ember');
     expect(service.state().theme.fg).toBe(emberTheme?.dark.fg);
+  });
+
+  it('resolves a system appearance from the device color scheme', async () => {
+    userService.getMyself.mockReturnValue(of({
+      userSettings: {
+        perBookSetting: {epub: 'Global'},
+        ebookReaderSetting: {
+          isDark: false,
+          appearance: 'system',
+          theme: 'sepia',
+        }
+      }
+    }));
+    bookService.getBookSetting.mockReturnValue(of(null));
+    systemAppearance.set('dark');
+
+    await firstValueFrom(service.initializeState(3, 4));
+
+    const sepiaTheme = themes.find(theme => theme.name === 'sepia');
+
+    expect(service.state().appearance).toBe('system');
+    expect(service.state().isDark).toBe(true);
+    expect(service.state().theme.fg).toBe(sepiaTheme?.dark.fg);
+  });
+
+  it('falls back to isDark when the stored appearance is missing or unknown', async () => {
+    userService.getMyself.mockReturnValue(of({
+      userSettings: {
+        perBookSetting: {epub: 'Individual'},
+        ebookReaderSetting: {
+          isDark: false,
+        }
+      }
+    }));
+    bookService.getBookSetting.mockReturnValue(of({
+      ebookSettings: {
+        isDark: true,
+        appearance: 'sepia',
+      }
+    }));
+    systemAppearance.set('light');
+
+    await firstValueFrom(service.initializeState(3, 4));
+
+    expect(service.state().appearance).toBe('dark');
+    expect(service.state().isDark).toBe(true);
+  });
+
+  it.each([undefined, null, 'not-a-theme'])('opens with light colors for a system appearance on a light device when the stored theme is %s', async (theme) => {
+    userService.getMyself.mockReturnValue(of({
+      userSettings: {
+        perBookSetting: {epub: 'Global'},
+        ebookReaderSetting: {
+          isDark: true,
+          appearance: 'system',
+          theme,
+        }
+      }
+    }));
+    bookService.getBookSetting.mockReturnValue(of(null));
+    systemAppearance.set('light');
+
+    await firstValueFrom(service.initializeState(3, 4));
+
+    expect(service.state().appearance).toBe('system');
+    expect(service.state().isDark).toBe(false);
+    expect(service.state().theme.name).toBe(themes[0].name);
+    expect(service.state().theme.fg).toBe(themes[0].light.fg);
+    expect(service.state().theme.bg).toBe(themes[0].light.bg);
+    expect(service.state().theme.link).toBe(themes[0].light.link);
+  });
+
+  it('re-resolves the theme colors when the appearance changes', () => {
+    service.setThemeByName('sepia');
+    const sepiaTheme = themes.find(theme => theme.name === 'sepia');
+
+    systemAppearance.set('light');
+    service.setAppearance('system');
+
+    expect(service.state().appearance).toBe('system');
+    expect(service.state().isDark).toBe(false);
+    expect(service.state().theme.bg).toBe(sepiaTheme?.light.bg);
+
+    service.toggleDarkMode();
+
+    expect(service.state().appearance).toBe('dark');
+    expect(service.state().isDark).toBe(true);
+    expect(service.state().theme.bg).toBe(sepiaTheme?.dark.bg);
+  });
+
+  it('follows the device color scheme while the appearance is system', () => {
+    service.setThemeByName('sepia');
+    const sepiaTheme = themes.find(theme => theme.name === 'sepia');
+
+    service.setAppearance('system');
+    TestBed.tick();
+
+    expect(service.state().isDark).toBe(true);
+
+    systemAppearance.set('light');
+    TestBed.tick();
+
+    expect(service.state().appearance).toBe('system');
+    expect(service.state().isDark).toBe(false);
+    expect(service.state().theme.bg).toBe(sepiaTheme?.light.bg);
+
+    systemAppearance.set('dark');
+    TestBed.tick();
+
+    expect(service.state().isDark).toBe(true);
+    expect(service.state().theme.bg).toBe(sepiaTheme?.dark.bg);
+  });
+
+  it.each([
+    {device: 'dark', appearance: 'dark', isDark: true},
+    {device: 'light', appearance: 'light', isDark: false},
+  ] as const)('keeps the displayed $device colors when system appearance is toggled off', ({device, appearance, isDark}) => {
+    service.setThemeByName('sepia');
+    const sepiaTheme = themes.find(theme => theme.name === 'sepia');
+    systemAppearance.set(device);
+
+    service.toggleSystemAppearance();
+    TestBed.tick();
+
+    expect(service.state().appearance).toBe('system');
+    expect(service.state().isDark).toBe(isDark);
+    const displayedBg = service.state().theme.bg;
+    expect(displayedBg).toBe(sepiaTheme?.[device].bg);
+
+    service.toggleSystemAppearance();
+    TestBed.tick();
+
+    expect(service.state().appearance).toBe(appearance);
+    expect(service.state().isDark).toBe(isDark);
+    expect(service.state().theme.bg).toBe(displayedBg);
+
+    systemAppearance.set(device === 'dark' ? 'light' : 'dark');
+    TestBed.tick();
+
+    expect(service.state().appearance).toBe(appearance);
+    expect(service.state().isDark).toBe(isDark);
+    expect(service.state().theme.bg).toBe(displayedBg);
+  });
+
+  it('ignores device color scheme changes when the appearance is explicit', () => {
+    service.setAppearance('light');
+    TestBed.tick();
+
+    systemAppearance.set('light');
+    TestBed.tick();
+    systemAppearance.set('dark');
+    TestBed.tick();
+
+    expect(service.state().appearance).toBe('light');
+    expect(service.state().isDark).toBe(false);
   });
 
   it('supports the small state mutators and clamps values', () => {

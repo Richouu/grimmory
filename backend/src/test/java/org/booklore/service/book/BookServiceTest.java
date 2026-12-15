@@ -172,6 +172,7 @@ class BookServiceTest {
         epubPref.setGap(0.2f);
         epubPref.setHyphenate(true);
         epubPref.setIsDark(false);
+        epubPref.setAppearance("system");
         epubPref.setJustify(true);
         epubPref.setLineHeight(1.5f);
         epubPref.setMaxBlockSize(800);
@@ -189,6 +190,7 @@ class BookServiceTest {
         assertEquals(0.2f, settings.getEbookSettings().getGap());
         assertTrue(settings.getEbookSettings().getHyphenate());
         assertFalse(settings.getEbookSettings().getIsDark());
+        assertEquals("system", settings.getEbookSettings().getAppearance());
         assertTrue(settings.getEbookSettings().getJustify());
         assertEquals(1.5f, settings.getEbookSettings().getLineHeight());
         assertEquals(800, settings.getEbookSettings().getMaxBlockSize());

@@ -198,6 +198,43 @@ describe('AppThemeService', () => {
     }));
   });
 
+  it('tracks the device color scheme and re-applies a system appearance on change', () => {
+    const matchMedia = createMatchMediaMock(true);
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      value: matchMedia,
+    });
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        AppThemeService,
+        { provide: FaviconService, useValue: faviconServiceMock },
+      ],
+    });
+
+    service = TestBed.inject(AppThemeService);
+
+    expect(service.systemAppearance()).toBe('dark');
+    expect(service.effectiveAppearance()).toBe('dark');
+    expect(root.classList.contains('dark')).toBe(true);
+
+    const media = matchMedia.mock.results[0].value as unknown as { addEventListener: ReturnType<typeof vi.fn> };
+    const listener = media.addEventListener.mock.calls[0][1] as (event: { matches: boolean }) => void;
+    listener({ matches: false });
+
+    expect(service.systemAppearance()).toBe('light');
+    expect(service.effectiveAppearance()).toBe('light');
+    expect(root.classList.contains('dark')).toBe(false);
+
+    service.setAppearancePreference('light');
+    listener({ matches: true });
+
+    expect(service.systemAppearance()).toBe('dark');
+    expect(service.effectiveAppearance()).toBe('light');
+    expect(root.classList.contains('dark')).toBe(false);
+  });
+
   it('applies OLED mode only when the effective appearance is dark', () => {
     service.setOledDarkMode(true);
 

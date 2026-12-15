@@ -30,12 +30,10 @@
         <div class="tab-content">
           <div class="section-header dark-mode-header">
             {{ t('darkMode') }}
-            <span class="mode-switch-wrapper">
-              <span class="mode-icon sun" [class.active]="!state.isDark">&#9728;&#65039;</span>
-              <button type="button" class="switch" [class.active]="state.isDark" (click)="toggleDarkMode()">
-                <span class="slider"></span>
-              </button>
-              <span class="mode-icon moon" [class.active]="state.isDark">&#127769;</span>
+            <span class="mode-switch-wrapper" role="group" [attr.aria-label]="t('darkMode')">
+              <button type="button" class="mode-icon sun" [class.active]="state.appearance === 'light'" [attr.aria-pressed]="state.appearance === 'light'" (click)="setAppearance('light')" [title]="t('light')" [attr.aria-label]="t('light')">&#9728;&#65039;</button>
+              <button type="button" class="mode-icon moon" [class.active]="state.appearance === 'dark'" [attr.aria-pressed]="state.appearance === 'dark'" (click)="setAppearance('dark')" [title]="t('dark')" [attr.aria-label]="t('dark')">&#127769;</button>
+              <button type="button" class="mode-icon system" [class.active]="state.appearance === 'system'" [attr.aria-pressed]="state.appearance === 'system'" (click)="setAppearance('system')" [title]="t('system')" [attr.aria-label]="t('system')">&#128421;&#65039;</button>
             </span>
           </div>
 

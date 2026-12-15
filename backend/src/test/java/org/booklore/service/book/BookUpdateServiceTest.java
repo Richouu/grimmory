@@ -124,6 +124,7 @@ class BookUpdateServiceTest {
                         .gap(0.1f)
                         .hyphenate(true)
                         .isDark(true)
+                        .appearance("system")
                         .justify(true)
                         .lineHeight(1.7f)
                         .maxBlockSize(800)
@@ -142,6 +143,7 @@ class BookUpdateServiceTest {
         assertEquals(0.1f, epubPrefs.getGap());
         assertTrue(epubPrefs.getHyphenate());
         assertTrue(epubPrefs.getIsDark());
+        assertEquals("system", epubPrefs.getAppearance());
         assertTrue(epubPrefs.getJustify());
         assertEquals(1.7f, epubPrefs.getLineHeight());
         assertEquals(800, epubPrefs.getMaxBlockSize());
@@ -149,6 +151,37 @@ class BookUpdateServiceTest {
         assertEquals(1200, epubPrefs.getMaxInlineSize());
         assertEquals("dark", epubPrefs.getTheme());
         assertEquals("paginated", epubPrefs.getFlow());
+    }
+
+    @Test
+    void updateBookViewerSetting_epub_shouldDropUnknownAppearance() {
+        long bookId = 1L;
+        BookEntity book = new BookEntity();
+        book.setId(bookId);
+        BookFileEntity primaryFile = new BookFileEntity();
+        primaryFile.setBook(book);
+        primaryFile.setBookType(BookFileType.EPUB);
+        book.setBookFiles(Set.of(primaryFile));
+        BookLoreUser user = mock(BookLoreUser.class);
+        when(bookRepository.findByIdWithBookFiles(bookId)).thenReturn(Optional.of(book));
+        when(authenticationService.getAuthenticatedUser()).thenReturn(user);
+        when(user.getId()).thenReturn(2L);
+
+        EbookViewerPreferenceEntity epubPrefs = new EbookViewerPreferenceEntity();
+        epubPrefs.setAppearance("system");
+        when(ebookViewerPreferenceRepository.findByBookIdAndUserId(bookId, 2L)).thenReturn(Optional.of(epubPrefs));
+        BookViewerSettings settings = BookViewerSettings.builder()
+                .ebookSettings(EbookViewerPreferences.builder()
+                        .isDark(false)
+                        .appearance("sepia")
+                        .build())
+                .build();
+
+        bookUpdateService.updateBookViewerSetting(bookId, settings);
+
+        verify(ebookViewerPreferenceRepository).save(epubPrefs);
+        assertFalse(epubPrefs.getIsDark());
+        assertNull(epubPrefs.getAppearance());
     }
 
     @Test
